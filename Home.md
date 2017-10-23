@@ -107,3 +107,12 @@ sqlContext.sql("use shubhaprasadsamal")
 sqlContext.sql("show tables").show()
 
 sqlContext.sql("select order_status,count(1) as status_count from orders group by order_status").show()
+
+**** Three different ways to access HIVE table and view the data from SPARK:
+
+
+sqlContext.sql("select * from departments").collect.foreach(println)
+
+sqlContext.sql("select * from departments").show()
+
+sqlContext.sql("select * from departments").map(rec => rec.mkString("\t")).collect().foreach(println)
