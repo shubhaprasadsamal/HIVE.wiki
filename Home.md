@@ -116,3 +116,19 @@ sqlContext.sql("select * from departments").collect.foreach(println)
 sqlContext.sql("select * from departments").show()
 
 sqlContext.sql("select * from departments").map(rec => rec.mkString("\t")).collect().foreach(println)
+
+### Save as Table from spark into HIVE database:
+
+**** From Spark Context ****
+
+
+sqlContext.sql("use shubhaprasadsamal")
+
+val s = sqlContext.sql("select * from departments")
+
+s.saveAsTable("Spark_Departments")
+
+
+**** From HIVE Context ****
+
+Select * from departments;
