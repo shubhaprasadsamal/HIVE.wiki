@@ -43,11 +43,15 @@ describe formatted orders;
 
 load data local inpath "file:///home/shubhaprasadsamal/data/retail_db/orders" into table orders;
 
+In the case of "local", the above command behaves like a "-put" command i.e. copy and paste the data
+
 OR
 
 **** Load data into Table from HDFS file system ****
 
 load data inpath '/user/shubhaprasadsamal/data/retail_db/orders' into table orders;
+
+In the case of "without local", the above command behaves like a "-mv" command i.e. cut and paste the data
 
 select * from orders limit 10;
 
@@ -92,7 +96,7 @@ Special character is coming since we didn't define the format type while creatin
                         > location '/user/shubhaprasadsamal/data/hive/';
 
 
-### Access HIVE database by SQLContext:
+### Access HIVE database by SQLContext from SPARK:
 
 import org.apache.spark.sql.hive.HiveContext
 
