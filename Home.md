@@ -6,7 +6,7 @@ Welcome to the HIVE wiki!
 
 show databases;
 
-create database shubhaprasadsamal;
+create database if not exist shubhaprasadsamal;
 
 ### To know the location of your database:
 
@@ -36,11 +36,61 @@ set hive.cli.print.current.db = true;
 
 describe formatted orders;
 
-**** Load data into Table ****
+**** Load Data Command ****
+
+**** Load data into Table from Local file system ****
+
 
 load data local inpath "file:///home/shubhaprasadsamal/data/retail_db/orders" into table orders;
 
+OR
+
+**** Load data into Table from HDFS file system ****
+
+load data inpath '/user/shubhaprasadsamal/data/retail_db/orders' into table orders;
+
 select * from orders limit 10;
+
+### hive -e
+
+When we write query in hive mode, cursor wait for us to provide the command to execute, but with "hive -e", cursor executes the command and exit automatically. In this case we don't have to get into hive mode:
+
+[shubhaprasadsamal@gw01 ~]$ hive -e "use shubhaprasadsamal; select * from orders limit 10"
+
+### Create Table without foramt and Insert Data:
+
+                          create table department (
+                          department_id int,
+                          department_name string);
+
+
+Insert into department values (1,'IT');
+
+Insert into department values (2,'Marketing');
+
+Insert into department values (3,'Finance');
+
+select * from department;
+OK
+1       IT
+2       Marketing
+3       Finance
+
+dfs -cat /apps/hive/warehouse/shubhaprasadsamal.db/department/000000_0;
+1IT
+
+Special character is coming since we didn't define the format type while creating the table. Hence it's importatnt to define format type while creating table in HIVE.
+
+### Create Table and save the table in hdfs file:
+
+
+                          create table departments (
+                        > department_id int,
+                        > department_name string)
+                        > row format delimited fields terminated by ","
+                        > stored as textfile
+                        > location '/user/shubhaprasadsamal/data/hive/';
+
 
 ### Access HIVE database by SQLContext:
 
