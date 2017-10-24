@@ -144,7 +144,7 @@ sqlContext.sql("select * from departments").map(rec => rec.mkString("\t")).colle
 
 ### Save as Table from spark into HIVE database:
 
-**** From Spark Context ****
+#### **** From Spark Context ****
 
 
 sqlContext.sql("use shubhaprasadsamal")
@@ -154,7 +154,7 @@ val s = sqlContext.sql("select * from departments")
 s.saveAsTable("Spark_Departments")
 
 
-**** From HIVE Context ****
+#### **** From HIVE Context ****
 
 Select * from departments;
 
