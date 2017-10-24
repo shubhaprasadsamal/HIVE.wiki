@@ -158,4 +158,5 @@ s.saveAsTable("Spark_Departments")
 
 Select * from departments;
 
-#### PARTITION
+#### Partitioning:
+
