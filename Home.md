@@ -36,6 +36,10 @@ set hive.cli.print.current.db = true;
 
 describe formatted orders;
 
+**** To get back the code which we write to create Table: ****
+
+show create table orders;
+
 **** Load Data Command ****
 
 **** Load data into Table from Local file system ****
@@ -95,6 +99,27 @@ Special character is coming since we didn't define the format type while creatin
                         > stored as textfile
                         > location '/user/shubhaprasadsamal/data/hive/';
 
+### Load data with OVERWRITE into table:
+
+create table deparments_overwrite (
+department_id int,
+department_name string)
+row format delimited fields terminated by ','
+stored as textfile;
+
+load data local inpath '/data/retail_db/departments' into table deparments_overwrite;
+
+dfs -ls /apps/hive/warehouse/shubhaprasadsamal.db/deparments_overwrite; -- Will find only one file
+
+load data local inpath '/data/retail_db/departments' into table deparments_overwrite;
+
+dfs -ls /apps/hive/warehouse/shubhaprasadsamal.db/deparments_overwrite; -- Will find two file since "Load into" works as appending the data
+
+load data local inpath '/data/retail_db/departments' overwrite into table deparments_overwrite;
+
+dfs -ls /apps/hive/warehouse/shubhaprasadsamal.db/deparments_overwrite; -- Will find only One file since it will delete all the previous ones and load 
+
+
 
 ### Access HIVE database by SQLContext from SPARK:
 
@@ -132,3 +157,5 @@ s.saveAsTable("Spark_Departments")
 **** From HIVE Context ****
 
 Select * from departments;
+
+#### PARTITION
