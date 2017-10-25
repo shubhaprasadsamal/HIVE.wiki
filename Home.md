@@ -215,3 +215,39 @@ dfs -ls /apps/hive/warehouse/shubhaprasadsamal.db/orders_partitioned/;
                         > select order_id,order_date,order_customer_id,order_status
                         > CAST(substr(order_date,6,2) as int) order_month
                         > from orders;                                          -- Having some issue
+
+
+**** How to remove Partition: ****
+
+
+#### Bucketing:
+
+
+                        > CREATE TABLE orders_bucketed(
+                        > order_id int, 
+                        > order_date string, 
+                        > order_customer_id int,
+                        > order_status string)
+                        > clustered by (order_id) into 16 buckets
+                        > ROW FORMAT DELIMITED 
+                        > FIELDS TERMINATED BY ',' ;
+
+
+
+                        > insert into orders_bucketed
+                        > select * from orders;
+
+
+dfs -ls /apps/hive/warehouse/shubhaprasadsamal.db/orders_bucketed   ---- Bucketing didn't happen
+
+
+truncate table orders_bucketed;
+
+set hive.enforce.bucketing = true;
+
+
+                        > insert into orders_bucketed
+                        > select * from orders;
+
+
+dfs -ls /apps/hive/warehouse/shubhaprasadsamal.db/orders_bucketed;
