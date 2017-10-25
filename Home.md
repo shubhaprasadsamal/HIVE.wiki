@@ -165,18 +165,53 @@ Select * from departments;
 **** Partition Orders table by order_status field ****
 
 CREATE TABLE orders_partitioned(
-  order_id int, 
-  order_date string, 
-  order_customer_id int)
-partitioned by (order_status string)
-ROW FORMAT DELIMITED 
-  FIELDS TERMINATED BY ',' ;
+  > order_id int, 
+  > order_date string, 
+  > order_customer_id int)
+  > partitioned by (order_status string)
+  > ROW FORMAT DELIMITED 
+  > FIELDS TERMINATED BY ',' ;
 
+alter table [table_name] add partitioned(order_status = 'COMPLETE');
 
 "Load data" command works with partitioned table only when the data is processed properly according to the partition.
 
-insert into table orders_partitioned partition (order_status = 'COMPLETE')
+#### Static Way:
+
+> insert into table orders_partitioned partition (order_status = 'COMPLETE')
 > select order_id,order_date,order_customer_id from orders where order_status = 'COMPLETE';
 
-insert into table orders_partitioned partition (order_status = 'CLOSED')
+> insert into table orders_partitioned partition (order_status = 'CLOSED')
 > select order_id,order_date,order_customer_id from orders where order_status = 'CLOSED';
+
+
+dfs -ls /apps/hive/warehouse/shubhaprasadsamal.db/orders_partitioned/;
+
+truncate table orders_partitioned;
+
+#### Dynamic Way:
+
+set hive.exec.dynamic.partition.mode = nonstrict;
+set hive.exec.dynamic.partition = true;
+
+> insert into table orders_partitioned partition (order_status)
+> select * from orders;
+
+dfs -ls /apps/hive/warehouse/shubhaprasadsamal.db/orders_partitioned/;
+
+
+**** Partition Orders table by month (order_date field) ****
+
+                        > CREATE TABLE orders_partitioned_month(
+                        > order_id int, 
+                        > order_date string, 
+                        > order_customer_id int,
+                        > order_status string)
+                        > partitioned by (order_month int)
+                        > ROW FORMAT DELIMITED 
+                        > FIELDS TERMINATED BY ',' ;
+
+                        > insert into orders_partitioned_month partition (order_month)
+                        > select order_id,order_date,order_customer_id,order_status
+                        > CAST(substr(order_date,6,2) as int) order_month
+                        > from orders;                                          -- Having some issue
