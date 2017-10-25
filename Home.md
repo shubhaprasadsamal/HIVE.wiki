@@ -158,5 +158,25 @@ s.saveAsTable("Spark_Departments")
 
 Select * from departments;
 
+### Partitioning & Bucketing
+
 #### Partitioning:
 
+**** Partition Orders table by order_status field ****
+
+CREATE TABLE orders_partitioned(
+  order_id int, 
+  order_date string, 
+  order_customer_id int)
+partitioned by (order_status string)
+ROW FORMAT DELIMITED 
+  FIELDS TERMINATED BY ',' ;
+
+
+"Load data" command works with partitioned table only when the data is processed properly according to the partition.
+
+insert into table orders_partitioned partition (order_status = 'COMPLETE')
+> select order_id,order_date,order_customer_id from orders where order_status = 'COMPLETE';
+
+insert into table orders_partitioned partition (order_status = 'CLOSED')
+> select order_id,order_date,order_customer_id from orders where order_status = 'CLOSED';
