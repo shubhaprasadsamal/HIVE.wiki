@@ -162,7 +162,7 @@ Select * from departments;
 
 ### Partitioning & Bucketing
 
-#### Partitioning:
+#### Partitioning: (PARTITIONED BY)
 
 *Hive organizes tables into partitions. It is a way of dividing a table into related parts based on the values of partitioned columns such as date, city, and department. Using partition, it is easy to query a portion of the data.*
 
@@ -268,7 +268,7 @@ alter table orders_partitioned_month drop partition (order_month = 2);
 
 [shubhaprasadsamal@gw01 ~]$ hadoop fs -ls /apps/hive/warehouse/shubhaprasadsamal.db/orders_partitioned_month  -- You will find 10 files
 
-#### Bucketing:
+#### Bucketing: (CLUSTERED BY)
 
 
                         > CREATE TABLE orders_bucketed(
