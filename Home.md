@@ -156,6 +156,8 @@ s.saveAsTable("Spark_Departments")
 
 #### **** From HIVE Context ****
 
+Select * from Spark_Departments;
+
 Select * from departments;
 
 ### Partitioning & Bucketing
