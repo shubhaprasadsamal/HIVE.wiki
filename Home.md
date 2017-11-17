@@ -193,12 +193,21 @@ id, name, dept, yoj
 
 **** Partition Orders table by order_status field ****
 
+*The column by which you are trying to partition the table, that column should not be there in the list of <Column Name> and <Data Types>*
+
+
 CREATE TABLE orders_partitioned(
+
   > order_id int, 
+
   > order_date string, 
+
   > order_customer_id int)
+
   > partitioned by (order_status string)
+
   > ROW FORMAT DELIMITED 
+
   > FIELDS TERMINATED BY ',' ;
 
 alter table [table_name] add partitioned(order_status = 'COMPLETE');
