@@ -230,6 +230,7 @@ truncate table orders_partitioned;
 #### Dynamic Way:
 
 set hive.exec.dynamic.partition.mode = nonstrict;
+
 set hive.exec.dynamic.partition = true;
 
 > insert into table orders_partitioned partition (order_status)
@@ -255,9 +256,17 @@ dfs -ls /apps/hive/warehouse/shubhaprasadsamal.db/orders_partitioned/;
                         > from orders;                                          -- Having some issue
                                                                                 -- 11/17 Working fine (comma was missing before CAST)
 
+[shubhaprasadsamal@gw01 ~]$ hadoop fs -ls /apps/hive/warehouse/shubhaprasadsamal.db/orders_partitioned_month  -- You will find 12 files (each for every single month)
 
 **** How to remove Partition: ****
 
+alter table orders_partitioned_month drop partition (order_month = 1);
+
+alter table orders_partitioned_month drop partition (order_month = 2);
+
+*once we drop the partition, will lose those data from the table since the table is a partitioned by a particular column and hence could not hold the unpartitioned data*
+
+[shubhaprasadsamal@gw01 ~]$ hadoop fs -ls /apps/hive/warehouse/shubhaprasadsamal.db/orders_partitioned_month  -- You will find 10 files
 
 #### Bucketing:
 
