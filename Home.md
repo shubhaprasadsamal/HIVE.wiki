@@ -253,6 +253,7 @@ dfs -ls /apps/hive/warehouse/shubhaprasadsamal.db/orders_partitioned/;
                         > select order_id,order_date,order_customer_id,order_status,
                         > CAST(substr(order_date,6,2) as int) order_month
                         > from orders;                                          -- Having some issue
+                                                                                -- 11/17 Working fine (comma was missing before CAST)
 
 
 **** How to remove Partition: ****
