@@ -270,6 +270,23 @@ alter table orders_partitioned_month drop partition (order_month = 2);
 
 #### Bucketing: (CLUSTERED BY)
 
+*To better understand how partitioning and bucketing works, please take a look at how data is stored in hive. Let's say you have a table*
+
+CREATE TABLE mytable ( 
+         name string,
+         city string,
+         employee_id int ) 
+PARTITIONED BY (year STRING, month STRING, day STRING) 
+CLUSTERED BY (employee_id) INTO 256 BUCKETS
+*You insert some data into a partition for 2015-12-02. Hive will then store data in a directory hierarchy, such as:*
+
+*/user/hive/warehouse/mytable/y=2015/m=12/d=02*
+
+*As such, it is important to be careful when partitioning. As a general rule of thumb, when choosing a field for partitioning, the field should not have a high cardinality - the term 'cardinality' refers to the number of possible values a field can have. For instance, if you have a 'country' field, the countries in the world are about 300, so cardinality would be ~300. For a field like 'timestamp_ms', which changes every millisecond, cardinality can be billions. The cardinality of the field relates to the number of directories that could be created on the file system. As an example, if you partition by employee_id and you have millions of employees, you may end up having millions of directories in your file system.*
+
+*Clustering, aka bucketing, on the other hand, will result in a fixed number of files, since you specify the number of buckets. What hive will do is to take the field, calculate a hash and assign a record to that bucket.*
+
+
 
                         > CREATE TABLE orders_bucketed(
                         > order_id int, 
