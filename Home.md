@@ -6,7 +6,7 @@ Welcome to the HIVE wiki!
 
 show databases;
 
-create database if not exist shubhaprasadsamal;
+create database if not exists shubhaprasadsamal;
 
 ### To know the location of your database:
 
