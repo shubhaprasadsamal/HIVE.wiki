@@ -127,11 +127,11 @@ import org.apache.spark.sql.hive.HiveContext
 
 val hiveContext = new HiveContext(sc)
 
-sqlContext.sql("use shubhaprasadsamal") -- 04/24/2018 didn't work hence used hiveContext in place of sqlContext
+sqlContext.sql("use shubhaprasadsamal") -- 04/24/2018 didn't work hence used hiveContext in place of sqlContext;04/25-working fine since sqlContext is an extension of HiveContext
 
-sqlContext.sql("show tables").show()    -- 04/24/2018 didn't work hence used hiveContext in place of sqlContext
+sqlContext.sql("show tables").show()    -- 04/24/2018 didn't work hence used hiveContext in place of sqlContext;04/25-working fine
 
-sqlContext.sql("select order_status,count(1) as status_count from orders group by order_status").show() -- 04/24/2018 didn't work hence used hiveContext in place of sqlContext
+sqlContext.sql("select order_status,count(1) as status_count from orders group by order_status").show() -- 04/24/2018 didn't work hence used hiveContext in place of sqlContext;04/25-working fine
 
 **** Three different ways to access HIVE table and view the data from SPARK:
 
