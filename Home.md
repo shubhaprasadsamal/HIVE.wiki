@@ -210,11 +210,12 @@ CREATE TABLE orders_partitioned(
 
   > FIELDS TERMINATED BY ',' ;
 
+#### Static Way:
+
 alter table [table_name] add partitioned(order_status = 'COMPLETE');
 
 "Load data" command works with partitioned table only when the data is processed properly according to the partition.
 
-#### Static Way:
 
 > insert into table orders_partitioned partition (order_status = 'COMPLETE')
 > select order_id,order_date,order_customer_id from orders where order_status = 'COMPLETE';
