@@ -1,5 +1,8 @@
 Welcome to the HIVE wiki!
 
+https://cwiki.apache.org/confluence/display/Hive/LanguageManual+DDL
+
+
 ### HIVE
 
 > hive
@@ -325,4 +328,52 @@ When you create a table in Hive, by default Hive will manage the data, which mea
 Tables | 427
 CREATE TABLE managed_table (dummy STRING); LOAD DATA INPATH '/user/tom/data.txt' INTO table managed_table; will move the file hdfs://user/tom/data.txt into Hive’s warehouse directory for the managed_table table, which is hdfs://user/hive/warehouse/managed_table.7
 The load operation is very fast, since it is just a move or rename within a filesystem. However, bear in mind that Hive does not check that the files in the table directory conform to the schema declared for the table, even for managed tables. If there is a mismatch, then this will become apparent at query time, often by the query returning NULL for a missing field. You can check that the data is being parsed correctly by issuing a simple SELECT statement to retrieve a few rows directly from the table.
-If the table is later dropped, using: DROP TABLE managed_table; then the table, including its metadata and its data, is deleted. It bears repeating that since the initial LOAD performed a move operation, and the DROP performed a delete operation, the data no longer exists anywhere. This is what it means for Hive to manage the data. An external table behaves differently. You control the creation and deletion of the data. The location of the external data is specified at table creation time: CREATE EXTERNAL TABLE external_table (dummy STRING)  LOCATION '/user/tom/external_table'; LOAD DATA INPATH '/user/tom/data.txt' INTO TABLE external_table; With the EXTERNAL keyword, Hive knows that it is not managing the data, so it doesn’t move it to its warehouse directory. Indeed, it doesn’t even check if the external location exists at the time it is defined. This is a useful feature, since it means you can create the data lazily after creating the table. When you drop an external table, Hive will leave the data untouched and only delete the metadata. So how do you choose which type of table to use? In most cases, there is not much difference between the two (except of course for the difference in DROP semantics), so it is a just a matter of preference. As a rule of thumb, if you are doing all your processing with Hive, then use managed tables, but if you wish to use Hive and other tools on the same dataset, then use external tables. A common pattern is to use an external table to access an initial dataset stored in HDFS (created by another process), then use a Hiv
+If the table is later dropped, using: DROP TABLE managed_table; then the table, including its metadata and its data, is deleted. It bears repeating that since the initial LOAD performed a move operation, and the DROP performed a delete operation, the data no longer exists anywhere. This is what it means for Hive to manage the data. An external table behaves differently. You control the creation and deletion of the data. The location of the external data is specified at table creation time: CREATE EXTERNAL TABLE external_table (dummy STRING)  LOCATION '/user/tom/external_table'; LOAD DATA INPATH '/user/tom/data.txt' INTO TABLE external_table; With the EXTERNAL keyword, Hive knows that it is not managing the data, so it doesn’t move it to its warehouse directory. Indeed, it doesn’t even check if the external location exists at the time it is defined. This is a useful feature, since it means you can create the data lazily after creating the table. When you drop an external table, Hive will leave the data untouched and only delete the metadata. So how do you choose which type of table to use? In most cases, there is not much difference between the two (except of course for the difference in DROP semantics), so it is a just a matter of preference. As a rule of thumb, if you are doing all your processing with Hive, then use managed tables, but if you wish to use Hive and other tools on the same dataset, then use external tables. A common pattern is to use an external table to access an initial dataset stored in HDFS (created by another process), then use a Hive
+
+
+# ### Joins:
+
+**INNER JOIN:**
+
+hive> SELECT sales.*, things.*   
+FROM sales JOIN things ON (sales.id = things.id)
+
+**OUTER JOIN:**
+
+hive> SELECT sales.*, things.*    
+> FROM sales LEFT OUTER JOIN things ON (sales.id = things.id);
+
+hive> SELECT sales.*, things.*    
+> FROM sales RIGHT OUTER JOIN things ON (sales.id = things.id)
+
+hive> SELECT sales.*, things.*    
+> FROM sales FULL OUTER JOIN things ON (sales.id = things.id)
+
+**SEMI JOIN:**
+
+
+Hive doesn’t support **IN subqueries** (at the time of writing), but you can use a LEFT SEMI JOIN to do the same thing. Consider this IN subquery, which finds all the items in the things table that are in the sales table: 
+
+SELECT * FROM things 
+WHERE things.id IN (SELECT id from sales); 
+
+We can rewrite it as follows: 
+
+hive> SELECT *    
+> FROM things LEFT SEMI JOIN sales ON (sales.id = things.id);
+
+There is a restriction that we must observe for LEFT SEMI JOIN queries: the right table (sales) may only appear in the ON clause. It cannot be referenced in a SELECT expression, for example.
+
+
+**MAP JOIN:**
+
+Map-side Joins allows a table to get loaded into memory ensuring a very fast join operation, performed entirely within a mapper and that too without having to use both map and reduce phases.
+
+In case your queries frequently run with small table joins , you might see a very substantial decrease in the time taken to compute the queries after usage of map-side joins.
+
+SELECT /*+ MAPJOIN(things) */ sales.*, things.* 
+FROM sales JOIN things ON (sales.id = things.id); 
+
+The job to execute this query has no reducers, so this query **would not work for a RIGHT or FULL OUTER JOIN**, since absence of matching can only be detected in an aggregating (reduce) step across all the inputs. 
+
+Map joins can take advantage of bucketed tables (“Buckets” on page 430), since a mapper working on a bucket of the left table only needs to load the corresponding buckets of the right table to perform the join. The syntax for the join is the same as for the in-memory case above; however, you also need to enable the optimization with: SET hive.optimize.bucketmapjoin=true;
